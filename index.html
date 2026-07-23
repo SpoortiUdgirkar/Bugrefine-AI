@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BugRefine AI | Student-Friendly Bug Report Standardizer</title>
+    <meta name="description" content="Simple AI tool that converts messy bug notes, student complaints, and error logs into clear, actionable bug reports.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Marked.js for Markdown rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Highlight.js for code syntax highlighting -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <!-- html2pdf.js for Client-Side PDF Generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <!-- App Styles -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-background">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+    </div>
+
+    <!-- Header & Navigation -->
+    <header class="navbar">
+        <div class="nav-container">
+            <div class="brand">
+                <div class="logo-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" fill="url(#logo-grad)"/>
+                        <defs>
+                            <linearGradient id="logo-grad" x1="2" y1="2" x2="22" y2="21" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#6366F1"/>
+                                <stop offset="1" stop-color="#A855F7"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <span class="brand-name">BugRefine <span class="badge-ai">AI</span></span>
+                    <span class="brand-tagline">Simple Bug Report Standardizer</span>
+                </div>
+            </div>
+
+            <div class="nav-actions">
+                <div id="backend-status-badge" class="status-indicator healthy">
+                    <span class="status-dot"></span>
+                    <span class="status-text">AI Engine Ready</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="main-container">
+        <!-- Left Panel: Raw Input & Controls -->
+        <section class="panel input-panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <span class="panel-step">1</span>
+                    <h2>Paste Your Raw Notes</h2>
+                </div>
+                <div class="presets-wrapper">
+                    <span class="presets-label">Try Samples:</span>
+                    <button class="btn-preset" data-preset="auth">Sample 1: Login Crash</button>
+                    <button class="btn-preset" data-preset="db">Sample 2: Server Slowdown</button>
+                    <button class="btn-preset" data-preset="ui">Sample 3: Hidden Button</button>
+                </div>
+            </div>
+
+            <div class="input-body">
+                <textarea id="raw-bug-input" placeholder="Type or paste any messy error message, student complaint, or stack trace here..." rows="12"></textarea>
+            </div>
+
+            <!-- Student-Friendly Controls & Options -->
+            <div class="options-grid">
+                <div class="option-item">
+                    <label for="output-format">Report Style</label>
+                    <select id="output-format" class="select-custom">
+                        <option value="markdown" selected>Clean Text (Markdown)</option>
+                        <option value="jira">Jira Ticket Format</option>
+                        <option value="github">GitHub Issue Format</option>
+                        <option value="json">Structured JSON Data</option>
+                    </select>
+                </div>
+
+                <div class="option-item">
+                    <label for="priority-override">How Urgent Is It?</label>
+                    <select id="priority-override" class="select-custom">
+                        <option value="Auto-detect" selected>⚡ Auto-detect Urgency</option>
+                        <option value="P0 - Emergency (Blocker)">P0 - Emergency (Blocker)</option>
+                        <option value="P1 - High Priority">P1 - High Priority</option>
+                        <option value="P2 - Medium Priority">P2 - Medium Priority</option>
+                        <option value="P3 - Low / Minor Detail">P3 - Low / Minor Detail</option>
+                    </select>
+                </div>
+
+                <div class="option-item">
+                    <label for="target-audience">Who Is Reading This?</label>
+                    <select id="target-audience" class="select-custom">
+                        <option value="Developer" selected>Software Developer</option>
+                        <option value="QA Engineer">QA Lead / Tester</option>
+                        <option value="Product Manager">Project Teammate / Lead</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="action-footer">
+                <button id="btn-submit" class="btn-primary">
+                    <span class="btn-icon-sparkle">✨</span>
+                    <span id="btn-text">Generate Actionable Bug Report</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Right Panel: Live Output & Action Bar -->
+        <section class="panel output-panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <span class="panel-step">2</span>
+                    <h2>Actionable Bug Report</h2>
+                    <span id="streaming-badge" class="badge-streaming hidden">⚡ Real-time Stream</span>
+                </div>
+
+                <div class="output-actions">
+                    <button id="btn-copy" class="btn-secondary" title="Copy to clipboard" disabled>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        <span>Copy Report</span>
+                    </button>
+                    
+                    <div class="download-group">
+                        <select id="download-format-select" class="select-custom select-sm" title="Choose Download Format">
+                            <option value="pdf" selected>📄 PDF Document (.pdf)</option>
+                            <option value="html">🌐 HTML Document (.html)</option>
+                            <option value="md">📝 Markdown File (.md)</option>
+                            <option value="json">📊 JSON Data (.json)</option>
+                        </select>
+                        <button id="btn-download" class="btn-secondary" title="Download Report File" disabled>
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                            <span>Download</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Streaming Output Container -->
+            <div class="output-body">
+                <div id="output-placeholder" class="placeholder-state">
+                    <div class="placeholder-icon">📋</div>
+                    <h3>Ready to Create Your Report</h3>
+                    <p>Enter any rough error notes or click a sample button on the left, then click <strong>Generate Actionable Bug Report</strong>.</p>
+                </div>
+
+                <div id="output-content" class="markdown-body hidden"></div>
+                <div id="stream-cursor" class="blinking-cursor hidden">▌</div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
